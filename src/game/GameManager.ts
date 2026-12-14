@@ -107,6 +107,7 @@ import { resolveRunOutcome, type RunOutcome } from './run/RunOutcome';
 import { CoreDamageLedger, coreKindOf, type DeathCause } from './run/deathCause';
 import { nightMilestone } from './run/nightMilestones';
 import { loadBestNight, recordNight } from './run/nightRecord';
+import { claimRunReward, jellyEntitlement, loadLegacyProfile, newRunId, saveLegacyProfile, type LegacyBonuses } from './meta/legacyProfile';
 import { DayNightSystem } from './systems/DayNightSystem';
 import { DefenderAISystem } from './systems/DefenderAISystem';
 import { BomberAISystem } from './systems/BomberAISystem';
@@ -401,6 +402,18 @@ export interface GameOverStats {
   bestNight: number;
   /** This run beat the record the browser had when it started */
   newRecord: boolean;
+  /** Jalea real this ending paid (a run ending again pays only what it added); absent when the run pays none (the tutorial) */
+  jellyEarned?: number;
+  /** The Jalea real the profile holds after paying it */
+  jellyBalance?: number;
+}
+
+/** How a run is built beyond its races */
+export interface GameManagerOptions {
+  /** What the legacy bought with Jalea real gives a fresh Swarm run; null or absent: nothing (a restored save keeps what it started with) */
+  legacy?: LegacyBonuses | null;
+  /** Whether its ending pays Jalea real (false for the tutorial) */
+  rewards?: boolean;
 }
 
 /** A night milestone of the endless run, while its banner is up */
@@ -687,6 +700,12 @@ export class GameManager {
   private frontierBanner: { title: string; subtitle: string; remaining: number } | null = null;
   /** The local record when this run started, to tell a new record */
   private runStartBest = loadBestNight();
+  /** Who this run is to the legacy profile: it is paid once, however many times it ends or is loaded */
+  private runId = newRunId();
+  /** Whether this run's ending pays Jalea real */
+  private rewardsEnabled = true;
+  /** The legacy the run started with (saved with it), or null */
+  private legacy: LegacyBonuses | null = null;
   private fungusFarmSystem!: FungusFarmSystem;
   private dayNightSystem!: DayNightSystem;
   private farmMode = false;
@@ -728,9 +747,13 @@ export class GameManager {
   /** Where the build tool's ghost sits (canvas px of the pointer, or a tapped tile) */
   private ghostTile: { layer: DefenseLayer; x: number; y: number } | null = null;
 
-  constructor(canvas: HTMLCanvasElement, setup: RunSetup = DEFAULT_RUN_SETUP) {
+  constructor(canvas: HTMLCanvasElement, setup: RunSetup = DEFAULT_RUN_SETUP, options: GameManagerOptions = {}) {
     this.canvas = canvas;
     this.runSetup = setup;
+    this.rewardsEnabled = options.rewards ?? true;
+    // The legacy is the Swarm's: the other races build their stats elsewhere
+    this.legacy = setup.playerRace === 'swarm' ? options.legacy ?? null : null;
+    if (this.legacy) this.runModifiers.applyStartingMultipliers(this.legacy.multipliers);
     // One setup path: the picked rival decides which base (if any) the run gets.
     // Fauna salvaje: wildlife only, no rival faction and no base.
     this.rivalRace = setup.rivalRace;
@@ -1826,6 +1849,8 @@ export class GameManager {
   /** The Swarm's start: the nest, the queen and her nurses below, the first workers above */
   private spawnColony(nestX: number, nestY: number): void {
     const nestId = createNest(this.world, nestX, nestY);
+    const nest = this.world.getComponent<NestComponent>(nestId, COMPONENT.NEST);
+    if (nest && this.legacy) nest.foodStored += this.legacy.startFood;
     this.stockStartingPantry(nestId);
 
     // Spawn queen in underground (center of underground grid)
@@ -1844,7 +1869,7 @@ export class GameManager {
     }
 
     // Spawn initial ants near nest
-    for (let i = 0; i < INITIAL_ANTS; i++) {
+    for (let i = 0; i < INITIAL_ANTS + (this.legacy?.extraWorkers ?? 0); i++) {
       const angle = Math.random() * Math.PI * 2;
       const dist = 1 + Math.random() * 2;
       const x = nestX + Math.cos(angle) * dist;
@@ -2273,12 +2298,32 @@ export class GameManager {
       nightsSurvived,
       bestNight: recordNight(nightsSurvived),
       newRecord: nightsSurvived > 0 && nightsSurvived > this.runStartBest,
+      ...this.payJelly(nightsSurvived, outcome),
     };
     this.milestone = null;
     this.gameLoop.setPaused(true);
 
     // Push final stats immediately so the UI shows the game-over screen without waiting
     this.publishStats();
+  }
+
+  /**
+   * Pay this run's Jalea real into the legacy profile: what its stats are worth now,
+   * minus what it was already paid (a victory continued, a finished save loaded again).
+   */
+  private payJelly(nightsSurvived: number, outcome: RunOutcome): Pick<GameOverStats, 'jellyEarned' | 'jellyBalance'> {
+    if (!this.rewardsEnabled) return {};
+    const entitlement = jellyEntitlement({
+      nightsSurvived,
+      wavesRepelled: this.world.metrics.wavesRepelled,
+      densDestroyed: this.world.metrics.densDestroyed,
+      antsHatched: this.world.metrics.antsHatched,
+      // A victory continued and lost later still won at some point
+      won: outcome === 'victory' || this.rivalCoreFallen || this.phase2Won,
+    });
+    const { profile, earned } = claimRunReward(loadLegacyProfile(), this.runId, entitlement);
+    if (earned > 0) saveLegacyProfile(profile);
+    return { jellyEarned: earned, jellyBalance: profile.jelly };
   }
 
   /** Push a snapshot now: the throttled publish in update() stops while paused. */

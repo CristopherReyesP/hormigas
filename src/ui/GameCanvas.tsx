@@ -1,3 +1,4 @@
+import { legacyBonuses, loadLegacyProfile } from '../game/meta/legacyProfile';
 import { useRef, useEffect, useState } from 'react';
 import { GameManager } from '../game/GameManager';
 import type { GameStats } from '../game/GameManager';
@@ -45,10 +46,10 @@ export function GameCanvas({ setup, onStatsUpdate, onGameManager, introPlaying, 
 
     const canvas = canvasRef.current;
     const gm = tutorial
-      ? createTutorialGame((s) => new GameManager(canvas, s))
+      ? createTutorialGame((s) => new GameManager(canvas, s, { rewards: false }))
       : createGame
         ? createGame(canvas)
-        : new GameManager(canvas, setup);
+        : new GameManager(canvas, setup, { legacy: legacyBonuses(loadLegacyProfile()) });
     gameManagerRef.current = gm;
 
     gm.onStats(onStatsUpdate);

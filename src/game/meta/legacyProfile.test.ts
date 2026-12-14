@@ -171,7 +171,7 @@ describe('run-start bonuses', () => {
     const bonuses = legacyBonuses(profile);
     expect(bonuses.startFood).toBe(50);
     expect(bonuses.extraWorkers).toBe(6);
-    expect(bonuses.multipliers.antDamageMult).toBeCloseTo(1.06 * 1.06 * 1.1);
+    expect(bonuses.multipliers.antDamageMult).toBeCloseTo(1.08 * 1.08 * 1.1);
     expect(bonuses.multipliers.queenDamageTakenMult).toBeCloseTo(0.9);
     expect(bonuses.multipliers.soldierDamageMult).toBeCloseTo(1.25);
     expect(bonuses.multipliers.foodSpawnMult).toBeCloseTo(0.85);

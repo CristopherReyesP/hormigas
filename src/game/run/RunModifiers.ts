@@ -1,5 +1,5 @@
 import type { AntMarks } from '../../engine/renderer/sprites/antMarks';
-import { ADDITIVE_STATS, MULTIPLIER_STATS, MUTATION_DEFINITIONS, type MutationId, type RunStat } from './MutationDefinitions';
+import { ADDITIVE_STATS, MULTIPLIER_STATS, MUTATION_DEFINITIONS, type MultiplierStat, type MutationId, type RunStat } from './MutationDefinitions';
 import { colonyMarks } from './mutationMarks';
 
 export type { RunStat } from './MutationDefinitions';
@@ -46,6 +46,16 @@ export class RunModifiers implements Record<RunStat, number> {
     this.appliedMutations.push(id);
     this.marks = null;
     return true;
+  }
+
+  /**
+   * Multiply stats the run starts with (the legacy bought with Jalea real): no pick
+   * history, no marks, so evolution offers and stacks are not touched.
+   */
+  applyStartingMultipliers(multipliers: Partial<Record<MultiplierStat, number>>): void {
+    for (const [stat, value] of Object.entries(multipliers) as [MultiplierStat, number][]) {
+      if (Number.isFinite(value) && value > 0) this[stat] *= value;
+    }
   }
 
   getStacks(id: MutationId): number {

@@ -58,9 +58,9 @@ export const LEGACY_UPGRADES: Readonly<Record<LegacyUpgradeId, LegacyUpgradeDefi
   lineage_mandibles: {
     id: 'lineage_mandibles', name: 'Mandíbulas de linaje', icon: '⚔️',
     description: 'Mandíbulas más filosas, heredadas de colonias que ganaron sus guerras.',
-    perLevelText: '+6% de daño de todas las hormigas',
+    perLevelText: '+8% de daño de todas las hormigas',
     costs: [40, 80, 130, 200],
-    effect: { kind: 'multiplier', stat: 'antDamageMult', value: 1.06 },
+    effect: { kind: 'multiplier', stat: 'antDamageMult', value: 1.08 },
   },
   ancient_chitin: {
     id: 'ancient_chitin', name: 'Quitina antigua', icon: '🛡️',

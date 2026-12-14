@@ -131,6 +131,15 @@ export function GameOverScreen({ stats, onRestart, onContinue }: GameOverScreenP
           <div>{`Récord: noche ${stats.bestNight}`}</div>
         </div>
 
+        {stats.jellyEarned !== undefined && (
+          <div className="jelly-reward" data-jelly-reward="" style={{ marginBottom: 18 }}>
+            <div className="pixel-number" style={{ fontSize: 22, color: '#f5c542' }}>{`+${stats.jellyEarned} 🍯 Jalea real`}</div>
+            <div style={{ color: 'var(--chrome-dim)' }}>
+              {stats.jellyBalance !== undefined ? `Tienes ${stats.jellyBalance}: gástala en LEGADO, en la pantalla de inicio` : 'Gástala en LEGADO, en la pantalla de inicio'}
+            </div>
+          </div>
+        )}
+
         <div style={{ textAlign: 'left', marginBottom: 22 }}>
           <div style={rowStyle}>
             {label('flag', 'Noches sobrevividas')}
