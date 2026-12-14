@@ -83,4 +83,23 @@ describe('mutation offers', () => {
     expect(offerMutations(() => 0, [])).toHaveLength(3);
     expect(offerMutations(() => 0.999999, [])).toHaveLength(3);
   });
+
+  it('never offers a locked mutation, whatever the seed or the picks so far', () => {
+    const locked = ['titan_brood', 'venom_glands', 'royal_shell', 'hive_mind'] as const;
+    // Two Assault/Tempo picks would unlock the Capstone within the run: still locked by the legacy
+    const applied = ['acid_mandibles', 'hyper_metabolism'] as const;
+    for (const seed of SEEDS) {
+      const offer = offerMutations(createSeededRng(seed), applied, 3, locked);
+      expect(offer).toHaveLength(3);
+      for (const id of locked) expect(offer).not.toContain(id);
+    }
+  });
+
+  it('offers an unlocked mutation again once the legacy frees it', () => {
+    const seen = new Set(SEEDS.flatMap(seed => offerMutations(createSeededRng(seed), [], 3, ['venom_glands'])));
+    const free = new Set(SEEDS.flatMap(seed => offerMutations(createSeededRng(seed), [], 3, [])));
+    expect(seen.has('venom_glands')).toBe(false);
+    expect(free.has('venom_glands')).toBe(true);
+  });
 });
+

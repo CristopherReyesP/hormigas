@@ -48,15 +48,16 @@ function takeWeighted(pool: MutationId[], weight: (id: MutationId) => number, rn
  * one Assault or Defense mutation while one is eligible; tags the run owns weigh more.
  * Contract: `rng` follows Math.random — each call returns a finite number in [0, 1);
  * any other value throws a RangeError. The same seeded rng yields the same offer.
+ * `locked` mutations (the legacy has not freed them yet) are never offered.
  */
-export function offerMutations(rng: () => number, applied: readonly MutationId[], count = 3): MutationId[] {
+export function offerMutations(rng: () => number, applied: readonly MutationId[], count = 3, locked: readonly MutationId[] = []): MutationId[] {
   const stacks = (id: MutationId) => applied.filter(pick => pick === id).length;
   const ownedTags = new Set(applied.flatMap(id => MUTATION_DEFINITIONS[id].tags));
   const capstoneUnlocked = applied.filter(id => hasTag(id, CAPSTONE_UNLOCK_TAGS)).length >= CAPSTONE_UNLOCK_PICKS;
   const weight = (id: MutationId) =>
     1 + OWNED_TAG_WEIGHT * MUTATION_DEFINITIONS[id].tags.filter(tag => ownedTags.has(tag)).length;
 
-  const pool = MUTATION_IDS.filter(id =>
+  const pool = MUTATION_IDS.filter(id => !locked.includes(id) &&
     stacks(id) < MUTATION_DEFINITIONS[id].maxStacks && (capstoneUnlocked || !hasTag(id, ['Capstone'])));
   const size = Math.min(pool.length, Math.max(0, Math.floor(count)));
   const offer: MutationId[] = [];

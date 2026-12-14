@@ -2333,7 +2333,7 @@ export class GameManager {
 
   /** Pause the run and open the evolution chamber for the current day. */
   private openMutationOffer(): void {
-    const ids = offerMutations(this.offerRng, this.runModifiers.getAppliedMutations());
+    const ids = offerMutations(this.offerRng, this.runModifiers.getAppliedMutations(), 3, this.legacy?.lockedMutations);
     if (ids.length === 0) return; // every mutation is at maxStacks
     const dayNumber = this.dayNightSystem.getDayNumber();
     this.mutationOffer = buildMutationOffer(dayNumber, ids, id => this.runModifiers.getStacks(id));

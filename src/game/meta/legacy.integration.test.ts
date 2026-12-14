@@ -217,5 +217,31 @@ describe('legacy bonuses at the start of a Swarm run', () => {
     expect(loaded.getStats().gameOver).toMatchObject({ jellyEarned: 0, jellyBalance: paid });
     loaded.stop();
   });
+
+  it('the evolution chamber never offers a mutation the legacy has not unlocked', () => {
+    vi.stubGlobal('localStorage', memoryStorage());
+    const fresh = legacyBonuses({ ...emptyProfile(), unlockedMutations: ['hive_mind'] });
+    expect(fresh.lockedMutations).toEqual(['titan_brood', 'venom_glands', 'royal_shell']);
+    const game = new GameManager(fakeCanvas(), DEFAULT_RUN_SETUP, { legacy: fresh });
+    finishIntro(game);
+    for (let pick = 0; pick < 12; pick++) {
+      game['openMutationOffer']();
+      const offer = game.getStats().mutationOffer!;
+      for (const option of offer.options) expect(fresh.lockedMutations).not.toContain(option.id);
+      game.chooseMutation(offer.options[0].id);
+    }
+    game.stop();
+  });
+
+  it('a queen lineage changes the run, upside and cost', () => {
+    vi.stubGlobal('localStorage', memoryStorage());
+    const warrior = legacyBonuses({ ...emptyProfile(), lineages: ['worker', 'warrior'], lineage: 'warrior' });
+    const game = new GameManager(fakeCanvas(), DEFAULT_RUN_SETUP, { legacy: warrior });
+    const mods = (game['world'] as World).runModifiers;
+    expect(mods.soldierDamageMult).toBeCloseTo(1.25);
+    expect(mods.antDamageMult).toBeCloseTo(1.1);
+    expect(mods.foodSpawnMult).toBeCloseTo(0.85);
+    game.stop();
+  });
 });
 
