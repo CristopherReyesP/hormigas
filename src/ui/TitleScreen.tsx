@@ -11,12 +11,14 @@ interface TitleScreenProps {
   onStart: () => void;
   /** Start the guided tutorial instead */
   onTutorial?: () => void;
+  onLegacy?: () => void;
+  legacyJelly?: number;
   /** The saved runs: continuing one goes straight into the game */
   savedRun?: ReactNode;
 }
 
 /** The game's front door: a cinematic aerial shot of the colony's tide breaking on the Crystal Hive's, then the title. */
-export function TitleScreen({ onStart, onTutorial, savedRun }: TitleScreenProps) {
+export function TitleScreen({ onStart, onTutorial, onLegacy, legacyJelly = 0, savedRun }: TitleScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // The first screen: from here on every button ticks and taps, and the first click unlocks audio
   useEffect(() => installAudioUi(), []);
@@ -64,6 +66,11 @@ export function TitleScreen({ onStart, onTutorial, savedRun }: TitleScreenProps)
         {onTutorial && (
           <button type="button" className="race-tutorial title-tutorial" data-tutorial-start="" title="¿Primera vez? Aprende a jugar con Hormi" onClick={onTutorial}>
             TUTORIAL
+          </button>
+        )}
+        {onLegacy && (
+          <button type="button" className="race-tutorial title-tutorial" onClick={onLegacy}>
+            🍯 LEGADO · {legacyJelly}
           </button>
         )}
         {savedRun && <div className="title-saves">{savedRun}</div>}

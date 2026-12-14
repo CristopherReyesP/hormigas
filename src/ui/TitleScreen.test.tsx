@@ -32,3 +32,15 @@ describe('title screen menu', () => {
     expect(html).toMatch(/<button[^>]*data-tutorial-start[^>]*>TUTORIAL<\/button>/);
   });
 });
+
+describe('title legacy entry', () => {
+  it('only appears when opening the shop is supported', () => {
+    expect(renderToStaticMarkup(<TitleScreen onStart={() => {}} legacyJelly={120} />)).not.toContain('LEGADO');
+    const html = renderToStaticMarkup(<TitleScreen onStart={() => {}} onLegacy={() => {}} legacyJelly={120} />);
+    expect(html).toMatch(/<button[^>]*class="race-tutorial title-tutorial"[^>]*>🍯 LEGADO · 120<\/button>/);
+  });
+
+  it('defaults the balance to zero', () => {
+    expect(renderToStaticMarkup(<TitleScreen onStart={() => {}} onLegacy={() => {}} />)).toContain('🍯 LEGADO · 0');
+  });
+});

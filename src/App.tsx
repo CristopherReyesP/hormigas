@@ -9,6 +9,8 @@ import { MilestoneBanner } from './ui/MilestoneBanner';
 import { EvolutionChamber } from './ui/EvolutionChamber';
 import { RacePicker } from './ui/RacePicker';
 import { TitleScreen } from './ui/TitleScreen';
+import { LegacyShop } from './ui/legacy/LegacyShop';
+import { loadLegacyProfile, type LegacyProfile } from './game/meta/legacyProfile';
 import { HudLayer } from './ui/HudLayer';
 import { WaveAlert } from './ui/WaveAlert';
 import { NestAlert } from './ui/NestAlert';
@@ -94,6 +96,12 @@ export default function App() {
   const [runSetup, setRunSetup] = useState<RunSetup | null>(null);
   // The title screen opens the game and every return to the menu; INICIAR leads to the race picker
   const [titleOpen, setTitleOpen] = useState(true);
+  const [legacyOpen, setLegacyOpen] = useState(false);
+  const [legacyJelly, setLegacyJelly] = useState(() => loadLegacyProfile().jelly);
+  const closeLegacy = useCallback((profile: LegacyProfile) => {
+    setLegacyJelly(profile.jelly);
+    setLegacyOpen(false);
+  }, []);
   const closeTitle = useCallback(() => setTitleOpen(false), []);
   const gameManagerRef = useRef<GameManager | null>(null);
   const [gameManager, setGameManager] = useState<GameManager | null>(null);
@@ -177,6 +185,7 @@ export default function App() {
     setHelpOpen(false);
     setCreateGame(undefined);
     setRunSetup(null);
+    setLegacyJelly(loadLegacyProfile().jelly);
     setTitleOpen(true);
   }, []);
 
@@ -246,10 +255,13 @@ export default function App() {
     return (
       <>
         <TitleScreen
+          onLegacy={() => setLegacyOpen(true)}
+          legacyJelly={legacyJelly}
           onStart={handleTitleStart}
           onTutorial={handleTutorial}
           savedRun={<StartSaves storage={saveStorage} onLoad={handleLoadSave} />}
         />
+        {legacyOpen && <LegacyShop onClose={closeLegacy} />}
         {offerTutorial && <TutorialOffer onAccept={handleTutorial} onDecline={declineTutorial} />}
         <SaveToasts />
       </>
