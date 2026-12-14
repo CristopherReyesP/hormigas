@@ -27,8 +27,8 @@ export function LegacyShopView({ profile, onClose, onUpgrade, onMutation, onLine
           <h1 id="legacy-title">LEGADO</h1>
           <button type="button" onClick={onClose} autoFocus>VOLVER</button>
         </header>
-        <p className="legacy-balance" role="status">🍯 Jalea real: {profile.jelly}</p>
-        <p>Cada partida deja Jalea real. Gástala en mejoras que duran para siempre.</p>
+        <p className="legacy-balance" role="status">🔶 Ámbar: {profile.jelly}</p>
+        <p>Cada partida deja Ámbar. Gástalo en mejoras que duran para siempre.</p>
         <section aria-labelledby="legacy-upgrades">
           <h2 id="legacy-upgrades">Mejoras permanentes</h2>
           <div className="legacy-grid">

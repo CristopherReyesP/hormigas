@@ -402,17 +402,17 @@ export interface GameOverStats {
   bestNight: number;
   /** This run beat the record the browser had when it started */
   newRecord: boolean;
-  /** Jalea real this ending paid (a run ending again pays only what it added); absent when the run pays none (the tutorial) */
+  /** Ámbar this ending paid (a run ending again pays only what it added); absent when the run pays none (the tutorial) */
   jellyEarned?: number;
-  /** The Jalea real the profile holds after paying it */
+  /** The Ámbar the profile holds after paying it */
   jellyBalance?: number;
 }
 
 /** How a run is built beyond its races */
 export interface GameManagerOptions {
-  /** What the legacy bought with Jalea real gives a fresh Swarm run; null or absent: nothing (a restored save keeps what it started with) */
+  /** What the legacy bought with Ámbar gives a fresh Swarm run; null or absent: nothing (a restored save keeps what it started with) */
   legacy?: LegacyBonuses | null;
-  /** Whether its ending pays Jalea real (false for the tutorial) */
+  /** Whether its ending pays Ámbar (false for the tutorial) */
   rewards?: boolean;
 }
 
@@ -702,7 +702,7 @@ export class GameManager {
   private runStartBest = loadBestNight();
   /** Who this run is to the legacy profile: it is paid once, however many times it ends or is loaded */
   private runId = newRunId();
-  /** Whether this run's ending pays Jalea real */
+  /** Whether this run's ending pays Ámbar */
   private rewardsEnabled = true;
   /** The legacy the run started with (saved with it), or null */
   private legacy: LegacyBonuses | null = null;
@@ -2308,7 +2308,7 @@ export class GameManager {
   }
 
   /**
-   * Pay this run's Jalea real into the legacy profile: what its stats are worth now,
+   * Pay this run's Ámbar into the legacy profile: what its stats are worth now,
    * minus what it was already paid (a victory continued, a finished save loaded again).
    */
   private payJelly(nightsSurvived: number, outcome: RunOutcome): Pick<GameOverStats, 'jellyEarned' | 'jellyBalance'> {

@@ -14,8 +14,8 @@ const card = (html: string, name: string) => html.split('<article').find(part =>
 describe('legacy shop', () => {
   it('shows all three catalogs, balance, explanations and close action', () => {
     const html = render({ ...emptyProfile(), jelly: 120 });
-    for (const text of ['Mejoras permanentes', 'Mutaciones prohibidas', 'Linajes de reina', 'Jalea real: 120', 'VOLVER',
-      'Cada partida deja Jalea real. Gástala en mejoras que duran para siempre.',
+    for (const text of ['Mejoras permanentes', 'Mutaciones prohibidas', 'Linajes de reina', 'Ámbar: 120', 'VOLVER',
+      'Cada partida deja Ámbar. Gástalo en mejoras que duran para siempre.',
       'Las mejoras se aplican al Enjambre al iniciar una partida nueva.']) expect(html).toContain(text);
     for (const id of LEGACY_UPGRADE_IDS) {
       const upgrade = LEGACY_UPGRADES[id];
@@ -75,8 +75,8 @@ describe('legacy shop', () => {
 
   it('loads injected storage and tolerates unavailable storage', () => {
     const storage = { getItem: () => JSON.stringify({ ...emptyProfile(), jelly: 321 }), setItem: noop };
-    expect(renderToStaticMarkup(<LegacyShop storage={storage} onClose={noop} />)).toContain('Jalea real: 321');
-    expect(renderToStaticMarkup(<LegacyShop storage={null} onClose={noop} />)).toContain('Jalea real: 0');
-    expect(renderToStaticMarkup(<LegacyShop storage={{ getItem: () => { throw new Error('blocked'); }, setItem: noop }} onClose={noop} />)).toContain('Jalea real: 0');
+    expect(renderToStaticMarkup(<LegacyShop storage={storage} onClose={noop} />)).toContain('Ámbar: 321');
+    expect(renderToStaticMarkup(<LegacyShop storage={null} onClose={noop} />)).toContain('Ámbar: 0');
+    expect(renderToStaticMarkup(<LegacyShop storage={{ getItem: () => { throw new Error('blocked'); }, setItem: noop }} onClose={noop} />)).toContain('Ámbar: 0');
   });
 });

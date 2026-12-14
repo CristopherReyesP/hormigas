@@ -70,7 +70,7 @@ export function TitleScreen({ onStart, onTutorial, onLegacy, legacyJelly = 0, sa
         )}
         {onLegacy && (
           <button type="button" className="race-tutorial title-tutorial" onClick={onLegacy}>
-            🍯 LEGADO · {legacyJelly}
+            🔶 LEGADO · {legacyJelly}
           </button>
         )}
         {savedRun && <div className="title-saves">{savedRun}</div>}

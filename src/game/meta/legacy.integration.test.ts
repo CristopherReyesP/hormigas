@@ -76,7 +76,7 @@ const workers = (world: World) => world.query(COMPONENT.ANT)
 beforeEach(() => { vi.stubGlobal('window', new EventTarget()); });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('Jalea real at the end of a run', () => {
+describe('Ámbar at the end of a run', () => {
   it('a defeat pays the run what it earned, into the stored profile', () => {
     const storage = memoryStorage();
     vi.stubGlobal('localStorage', storage);

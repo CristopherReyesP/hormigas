@@ -1,4 +1,4 @@
-// What Jalea real buys: permanent upgrades for every new Swarm run, mutations
+// What Ámbar buys: permanent upgrades for every new Swarm run, mutations
 // that start locked out of the evolution chamber, and queen lineages.
 
 import type { MultiplierStat, MutationId } from '../run/MutationDefinitions';
@@ -78,7 +78,7 @@ export const LEGACY_UPGRADES: Readonly<Record<LegacyUpgradeId, LegacyUpgradeDefi
   },
   fertile_eggs: {
     id: 'fertile_eggs', name: 'Huevos fértiles', icon: '🥚',
-    description: 'Huevos que eclosionan antes, gracias a una jalea más rica.',
+    description: 'Huevos que eclosionan antes, gracias a nodrizas mejor alimentadas.',
     perLevelText: '+8% de velocidad de incubación',
     costs: [45, 90, 150],
     effect: { kind: 'multiplier', stat: 'incubationSpeedMult', value: 1.08 },

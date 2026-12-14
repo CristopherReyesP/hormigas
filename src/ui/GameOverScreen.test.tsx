@@ -96,15 +96,15 @@ describe('game over screen', () => {
     expect(html).toContain('Récord: noche 15');
   });
 
-  it('shows the Jalea real the run earned and the balance to spend', () => {
+  it('shows the Ámbar the run earned and the balance to spend', () => {
     const html = renderToStaticMarkup(<GameOverScreen stats={{ ...DEFEAT, jellyEarned: 43, jellyBalance: 143 }} onRestart={noop} />);
-    expect(html).toContain('+43 🍯 Jalea real');
-    expect(html).toContain('Tienes 143: gástala en LEGADO');
+    expect(html).toContain('+43 🔶 Ámbar');
+    expect(html).toContain('Tienes 143: gástalo en LEGADO');
   });
 
-  it('says nothing of Jalea real for a run that pays none (the tutorial)', () => {
+  it('says nothing of Ámbar for a run that pays none (the tutorial)', () => {
     const html = renderToStaticMarkup(<GameOverScreen stats={DEFEAT} onRestart={noop} />);
-    expect(html).not.toContain('Jalea real');
+    expect(html).not.toContain('Ámbar');
   });
 });
 

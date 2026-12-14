@@ -49,7 +49,7 @@ export class RunModifiers implements Record<RunStat, number> {
   }
 
   /**
-   * Multiply stats the run starts with (the legacy bought with Jalea real): no pick
+   * Multiply stats the run starts with (the legacy bought with Ámbar): no pick
    * history, no marks, so evolution offers and stacks are not touched.
    */
   applyStartingMultipliers(multipliers: Partial<Record<MultiplierStat, number>>): void {

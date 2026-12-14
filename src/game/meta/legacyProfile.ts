@@ -1,4 +1,4 @@
-// The legacy profile: the Jalea real a browser has earned across runs and what it bought.
+// The legacy profile: the Ámbar a browser has earned across runs and what it bought.
 // It lives in its own key, outside the save slots, so loading an old save never rewinds it.
 // Storage can be missing, blocked, full or hold garbage; the game never fails because of it.
 
@@ -21,7 +21,7 @@ export type LegacyStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 export interface RunClaim {
   runId: string;
-  /** Jalea real this run has paid so far */
+  /** Ámbar this run has paid so far */
   paid: number;
 }
 
@@ -116,7 +116,7 @@ export const JELLY_PER_DEN = 4;
 export const ANTS_PER_JELLY = 10;
 export const JELLY_VICTORY = 40;
 
-/** The Jalea real a run is entitled to, all of it, for the stats it reached */
+/** The Ámbar a run is entitled to, all of it, for the stats it reached */
 export function jellyEntitlement(run: RunEarnings): number {
   return JELLY_BASE
     + JELLY_PER_NIGHT * count(run.nightsSurvived)
